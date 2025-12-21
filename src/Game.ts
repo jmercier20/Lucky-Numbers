@@ -1,14 +1,17 @@
 import { SYMBOL_ASSETS } from './assets';
-import config from './config';
+import config from './configs/config';
+import { SLOT_MACHINE_EVENTS } from './configs/events';
 import { SlotMachineEngine } from './engine/SlotMachineEngine';
 import type { EngineConfig, WinLine } from './types';
 import { GameView } from './ui/GameView';
+import { MainGameUI } from './ui/MainGameUI';
 
 export class Game {
 	private view: GameView;
+	private gameUI!: MainGameUI;
 	private engine: SlotMachineEngine;
 	private msgEl = document.querySelector('#overlay .message') as HTMLDivElement;
-	private spinBtn = document.getElementById('spin') as HTMLButtonElement;
+	// private spinBtn = document.getElementById('spin') as HTMLButtonElement;
 	private lastResult: {
 		windows: string[][];
 		winRows: number[];
@@ -25,25 +28,33 @@ export class Game {
 		};
 		this.engine = new SlotMachineEngine(conf);
 		this.view = new GameView(mount, VISIBLE);
+
+		// this.mainContainer.addChild(menu.guiManager);
 	}
 
 	async init() {
 		await this.view.init(SYMBOL_ASSETS);
+		this.gameUI = new MainGameUI();
+		this.gameUI.guiManager.position.set(
+			config.width / 2,
+			config.height - this.gameUI.guiManager.height
+		);
+		this.view.getMainContainer().addChild(this.gameUI.guiManager);
 
-		this.engine.on('stateChanged', ({ newState }) => {
+		this.engine.on(SLOT_MACHINE_EVENTS.STATE_CHANGED, ({ newState }) => {
 			if (newState === 'SPINNING') {
-				this.spinBtn.disabled = true;
+				// this.spinBtn.disabled = true;
 				this.msgEl.classList.remove('show');
 				this.view.clearHighlights();
 				this.lastResult = null;
 			}
 			if (newState === 'READY') {
-				this.spinBtn.disabled = false;
+				// this.spinBtn.disabled = false;
 			}
 		});
 
 		this.engine.on(
-			'spinPrepared',
+			SLOT_MACHINE_EVENTS.SPIN_PREPARED,
 			({ display, isWin, winRows, winLines, winAmount, callback }) => {
 				const windows = display.reels;
 				this.lastResult = { windows, winRows, isWin, winAmount, winLines };
@@ -61,6 +72,6 @@ export class Game {
 			}
 		);
 
-		this.spinBtn.addEventListener('click', () => this.engine.spin());
+		// this.spinBtn.addEventListener('click', () => this.engine.spin());
 	}
 }

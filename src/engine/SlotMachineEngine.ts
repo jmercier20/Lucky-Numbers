@@ -1,19 +1,22 @@
-import { EventEmitter } from '../core/EventEmitter';
+import config from '../configs/config';
+import { SLOT_MACHINE_EVENTS, UI_EVENTS } from '../configs/events';
 import { FiniteStateMachine } from '../core/FiniteStateMachine';
+import { getRandomInt } from '../helpers/helper';
 import type { EngineConfig, EngineEvents, EngineState, SpinDisplay, WinLine } from '../types';
+import globalEventEmitter from './GlobalEventEmitters';
 
 export class SlotMachineEngine {
 	readonly config: Required<Pick<EngineConfig, 'visibleCount'>> &
 		Omit<EngineConfig, 'visibleCount'>;
 	private reels: string[][];
 	private fsm: FiniteStateMachine<EngineState>;
-	private notifier = new EventEmitter<EngineEvents>();
+	// private notifier = new EventEmitter<EngineEvents>();
 	private readonly visibleCount: number;
 
-	constructor(config: EngineConfig) {
-		const vc = Math.max(3, Math.min(5, config.visibleCount ?? 3));
+	constructor(configEngine: EngineConfig) {
+		const vc = configEngine.visibleCount as number;
 		this.visibleCount = vc;
-		this.config = { ...config, visibleCount: vc };
+		this.config = { ...configEngine, visibleCount: vc };
 
 		this.reels = this.config.reels.map((r) => r.symbols);
 		this.fsm = new FiniteStateMachine<EngineState>('READY', {
@@ -22,15 +25,24 @@ export class SlotMachineEngine {
 			EVALUATING: ['RESULT'],
 			RESULT: ['READY'],
 		});
+
+		config.startSymbols = this.generateStartSymbols();
+
+		this.addEventListeners();
+	}
+
+	private addEventListeners() {
+		globalEventEmitter.on(UI_EVENTS.PLAY_BUTTON_CLICKED, () => this.spin());
 	}
 
 	on<K extends keyof EngineEvents & string>(name: K, cb: (p: EngineEvents[K]) => void) {
-		this.notifier.subscribe(name, cb);
+		// this.notifier.subscribe(name, cb);
+		globalEventEmitter.on(name, cb);
 	}
 
 	private changeState(s: EngineState) {
 		this.fsm.transitionTo(s);
-		this.notifier.notify('stateChanged', { newState: s });
+		globalEventEmitter.emit(SLOT_MACHINE_EVENTS.STATE_CHANGED, { newState: s });
 	}
 
 	spin() {
@@ -48,7 +60,11 @@ export class SlotMachineEngine {
 				this.changeState('RESULT');
 				this.changeState('READY');
 			};
-			this.notifier.notify('spinPrepared', { display, callback, ...evalRes });
+			globalEventEmitter.emit(SLOT_MACHINE_EVENTS.SPIN_PREPARED, {
+				display,
+				callback,
+				...evalRes,
+			});
 		} catch (e) {
 			console.error(e);
 			try {
@@ -60,17 +76,21 @@ export class SlotMachineEngine {
 	}
 
 	generateSpinDisplayWindow(): SpinDisplay {
-		const V = this.visibleCount;
-		const reels = this.reels.map((symbols) => {
-			const len = symbols.length;
-			const start = Math.floor(Math.random() * len);
-			const window: string[] = new Array(V + 2);
-			window[0] = symbols[(start - 1 + len) % len];
-			for (let k = 0; k < V; k++) window[1 + k] = symbols[(start + k) % len];
-			window[V + 1] = symbols[(start + V) % len];
-			return window;
-		});
-		return { reels, visibleCount: V };
+		const reels = this.generateStartSymbols();
+		return { reels, visibleCount: this.visibleCount };
+	}
+
+	generateStartSymbols(): string[][] {
+		const arr: string[][] = [];
+		for (let i = 0; i < config.cols; i++) {
+			for (let j = 0; j < config.rows + 2; j++) {
+				const id = getRandomInt(0, config.symbols.length - 1);
+				if (!arr[i]) arr[i] = [];
+				arr[i].push(config.symbols[id]);
+			}
+		}
+
+		return arr;
 	}
 
 	evaluateWin(display: SpinDisplay) {
