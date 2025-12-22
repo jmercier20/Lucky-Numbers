@@ -44,6 +44,21 @@ export const UI_ASSETS: { alias: string; src: string }[] = [
 	{ alias: 'respin_disable', src: '/assets/img/respin_disable.png' },
 	{ alias: 'selected_numbers_frame', src: '/assets/img/selected_numbers_frame.png' },
 	{ alias: 'btn', src: '/assets/img/btn.png' },
+
+	// ui
+	{ alias: 'bgUI', src: '/assets/img/ui/bg.png' },
+	{ alias: 'btnSpinActive', src: '/assets/img/ui/btn_spin_active.png' },
+	{ alias: 'btnSpinDisabled', src: '/assets/img/ui/btn_spin_disabled.png' },
+	{ alias: 'btnSpinHover', src: '/assets/img/ui/btn_spin_hover.png' },
+	{ alias: 'btnSpinPress', src: '/assets/img/ui/btn_spin_press.png' },
+	{ alias: 'iconAutospin', src: '/assets/img/ui/icon_autospin.png' },
+	{ alias: 'iconMenu', src: '/assets/img/ui/icon_menu.png' },
+	{ alias: 'iconMenuClose', src: '/assets/img/ui/icon_menu_close.png' },
+	{ alias: 'iconMinus', src: '/assets/img/ui/icon_minus.png' },
+	{ alias: 'iconPlus', src: '/assets/img/ui/icon_plus.png' },
+	{ alias: 'panelUI', src: '/assets/img/ui/panel.png' },
+	{ alias: 'panelBalance', src: '/assets/img/ui/panel_balance.png' },
+	{ alias: 'panelBet', src: '/assets/img/ui/panel_bet.png' },
 ];
 
 // export const SYMBOLS: { alias: string; src: string }[] = SYMBOL_ASSETS;

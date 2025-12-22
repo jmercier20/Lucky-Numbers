@@ -9,19 +9,19 @@ export abstract class BaseComponent extends Container {
 	constructor(id: string) {
 		super();
 		this.label = id;
-		this.eventMode = 'static';
-		this.cursor = 'pointer';
+		// this.eventMode = 'static';
+		// this.cursor = 'pointer';
 	}
 
 	public enable(): void {
 		this.isEnabled = true;
-		this.eventMode = 'static';
+		// this.eventMode = 'static';
 		this.alpha = 1;
 	}
 
 	public disable(): void {
 		this.isEnabled = false;
-		this.eventMode = 'none';
+		// this.eventMode = 'none';
 		this.alpha = 0.5;
 	}
 

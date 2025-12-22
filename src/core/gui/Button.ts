@@ -125,7 +125,10 @@ export class Button extends BaseComponent {
 		this.on('pointerout', this.onPointerOut.bind(this));
 		this.on('pointerdown', this.onClick.bind(this));
 
-		if (this.config.onClick) this.eventMode = 'static';
+		if (this.config.onClick) {
+			this.eventMode = 'static';
+			this.cursor = 'pointer';
+		}
 	}
 
 	private onPointerDown(): void {

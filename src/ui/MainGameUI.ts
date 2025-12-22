@@ -1,15 +1,16 @@
-import config from '../configs/config';
 import { SLOT_MACHINE_EVENTS, UI_EVENTS } from '../configs/events';
 import { Button, GUIManager, SpriteComponent, TextComponent } from '../core/gui/index';
 import globalEventEmitter from '../engine/GlobalEventEmitters';
 import { EngineState } from '../types';
+import Balance from './Balance';
+import Bet from './Bet';
 
 export class MainGameUI {
 	public guiManager: GUIManager;
 	private eventEmitter = globalEventEmitter;
 	private btnSpin!: Button;
 	private btnMenu!: Button;
-	// private board!: SpriteComponent;
+	private btnAutospin!: Button;
 
 	constructor() {
 		this.guiManager = new GUIManager();
@@ -18,56 +19,22 @@ export class MainGameUI {
 	}
 
 	private init(): void {
-		// Create balance text
-		// const balanceText = new TextComponent('balance_text', {
-		// 	text: 'Balance: $100.00',
-		// 	style: {
-		// 		fontFamily: 'Arial',
-		// 		fontSize: 24,
-		// 		fill: 0xffffff,
-		// 		fontWeight: 'bold',
-		// 	},
-		// 	anchor: { x: 0, y: 0 },
-		// });
-		// balanceText.position.set(50, 50);
-		// this.guiManager.addComponent(balanceText);
-
-		// // Create bet text
-		// const betText = new TextComponent('bet_text', {
-		// 	text: 'Bet: $1.00',
-		// 	style: {
-		// 		fontFamily: 'Arial',
-		// 		fontSize: 20,
-		// 		fill: 0xffffff,
-		// 	},
-		// 	anchor: { x: 0, y: 0 },
-		// });
-		// betText.position.set(50, 100);
-		// this.guiManager.addComponent(betText);
-
-		// // Create win text
-		// const winText = new TextComponent('win_text', {
-		// 	text: 'Last Win: $0.00',
-		// 	style: {
-		// 		fontFamily: 'Arial',
-		// 		fontSize: 20,
-		// 		fill: 0x00ff00,
-		// 	},
-		// 	anchor: { x: 0, y: 0 },
-		// });
-		// winText.position.set(50, 150);
-		// this.guiManager.addComponent(winText);
+		const bg = new SpriteComponent({
+			texture: 'bgUI',
+			anchor: { x: 0.5, y: 0.5 },
+		});
+		this.guiManager.addComponent(bg);
 
 		const board = new SpriteComponent({
-			texture: 'guiBg',
-			anchor: { x: 0.5, y: 0 },
+			texture: 'panelUI',
+			anchor: { x: 0.5, y: 0.5 },
 		});
 		this.guiManager.addComponent(board);
 
 		this.btnSpin = new Button({
-			normalTexture: 'play_regular',
-			pressedTexture: 'play_press',
-			disabledTexture: 'play_disable',
+			normalTexture: 'btnSpinActive',
+			pressedTexture: 'btnSpinPress',
+			disabledTexture: 'btnSpinDisabled',
 			label: 'btn_play',
 			textStyle: {
 				fontFamily: 'Arial',
@@ -78,26 +45,52 @@ export class MainGameUI {
 				this.eventEmitter.emit(UI_EVENTS.PLAY_BUTTON_CLICKED);
 			},
 		});
-		this.btnSpin.scale.set(0.3);
-		this.btnSpin.position.set(config.width / 2 - 25, 22);
+		this.btnSpin.scale.set(0.8);
 		this.guiManager.addComponent(this.btnSpin);
 
 		this.btnMenu = new Button({
-			normalTexture: 'menu_regular',
-			pressedTexture: 'menu_press',
-			label: 'btn_menu',
+			normalTexture: 'iconMenu',
+			label: 'iconMenu',
 			textStyle: {
 				fontFamily: 'Arial',
 				fontSize: 12,
 				fill: 0xffffff,
 			},
 			onClick: () => {
-				console.log('Menu button clicked');
+				this.eventEmitter.emit(UI_EVENTS.PLAY_BUTTON_CLICKED);
 			},
 		});
-		this.btnMenu.scale.set(0.3);
-		this.btnMenu.position.set(-(config.width / 2) + 25, 22);
+		this.btnMenu.scale.set(0.8);
+		this.btnMenu.position.set(-240, 0);
 		this.guiManager.addComponent(this.btnMenu);
+
+		this.btnAutospin = new Button({
+			normalTexture: 'iconAutospin',
+			label: 'iconAutospin',
+			textStyle: {
+				fontFamily: 'Arial',
+				fontSize: 12,
+				fill: 0xffffff,
+			},
+			onClick: () => {
+				this.eventEmitter.emit(UI_EVENTS.PLAY_BUTTON_CLICKED);
+			},
+		});
+		this.btnAutospin.scale.set(0.8);
+		this.btnAutospin.position.set(240, 0);
+		this.guiManager.addComponent(this.btnAutospin);
+
+		const balance = new Balance();
+		balance.position.set(0, -40);
+		this.guiManager.addChild(balance);
+		// balance.position.set(0, (bg.height - balance.height) / 2);
+		balance.position.set(-175, -balance.height / 2);
+
+		const bet = new Bet();
+		bet.position.set(0, -40);
+		this.guiManager.addChild(bet);
+		// bet.position.set(0, (bg.height - bet.height) / 2);
+		bet.position.set(65, -bet.height / 2);
 	}
 
 	private addEventListeners(): void {
