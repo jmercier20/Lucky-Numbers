@@ -6,6 +6,7 @@ export const SYMBOL_ASSETS: { alias: string; src: string }[] = [
 	{ alias: 'ST', src: 'https://pixijs.io/examples/examples/assets/skully.png' },
 ];
 
+//  symbols
 for (let i = 1; i < 25; i++) {
 	const element = { alias: `${i}_blue`, src: `/assets/img/symbols/${i}_blue.png` };
 	const element1 = { alias: `${i}_purple`, src: `/assets/img/symbols/${i}_purple.png` };
@@ -59,6 +60,13 @@ export const UI_ASSETS: { alias: string; src: string }[] = [
 	{ alias: 'panelUI', src: '/assets/img/ui/panel.png' },
 	{ alias: 'panelBalance', src: '/assets/img/ui/panel_balance.png' },
 	{ alias: 'panelBet', src: '/assets/img/ui/panel_bet.png' },
+
+	// reels
+	{ alias: 'hit', src: '/assets/img/hit.png' },
+	{ alias: 'match', src: '/assets/img/match.png' },
+	{ alias: 'spot', src: '/assets/img/spot.png' },
+	{ alias: `lucky`, src: `/assets/img/symbols/special/lucky_leaf.png` },
+	{ alias: `treasure`, src: `/assets/img/symbols/special/treasure.png` },
 ];
 
 // export const SYMBOLS: { alias: string; src: string }[] = SYMBOL_ASSETS;

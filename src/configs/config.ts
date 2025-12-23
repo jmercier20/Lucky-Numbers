@@ -25,6 +25,8 @@ const config = {
 		'22',
 		'23',
 		'24',
+		'treasure',
+		'lucky',
 	],
 	startSymbols: [] as string[][],
 	startPositions: [
@@ -41,6 +43,9 @@ const config = {
 	width: 0,
 	height: 0,
 	activeRows: [0, 0, 0, 0],
+	bets: [1, 2, 5, 10, 15, 20, 50, 100],
+	initialBalance: 1000,
+	multiplier: 100,
 };
 
 export default config;

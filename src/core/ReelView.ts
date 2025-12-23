@@ -62,7 +62,10 @@ export class ReelView {
 		for (let i = 0; i < windowTopToBottom.length; i++) {
 			const key = windowTopToBottom[i];
 			// const spr = Sprite.from(key);
-			const spr = Sprite.from(`${key}_${this.type}`); // Temporary hardcode for testing
+			let spr: Sprite;
+			if (key === 'treasure' || key === 'lucky')
+				spr = Sprite.from(`${key}`); // Temporary hardcode for testing
+			else spr = Sprite.from(`${key}_${this.type}`); // Temporary hardcode for testing
 			spr.width = spr.height = this.symbolSize;
 			spr.x = 0;
 			spr.y = i * step;

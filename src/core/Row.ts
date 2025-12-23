@@ -70,7 +70,6 @@ export class Row extends Container {
 	public async spin(reelsData: string[][]): Promise<void> {
 		const expected = config.rows + 2;
 		const promises: Promise<void>[] = [];
-		console.log('reelsData ::', reelsData);
 
 		this.reels.forEach((rv, i) => {
 			rv.startSpinCycle(100);
@@ -95,7 +94,6 @@ export class Row extends Container {
 		this.btnOn.texture = textureBtn;
 
 		config.activeRows[this.id] = +this.isActive;
-		console.log(config.activeRows);
 	}
 
 	public setActiveRespin(state: boolean): void {
