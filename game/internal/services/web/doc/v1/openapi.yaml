@@ -1,0 +1,870 @@
+openapi: 3.1.0
+info:
+  title: Lucky Numbers
+  description: |
+    Lucky24 API
+  version: 1.0.5
+
+servers:
+  - description: Development
+    url: https://lucky.ongradient.club/v1
+  - description: Localhost
+    url: http://localhost:4000/v1
+
+tags:
+  - name: Platform
+  - name: Game
+
+paths:
+  /users/init:
+    post:
+      tags:
+        - Platform
+      summary: Creates new platform user
+      operationId: initUser
+      description: |
+        Creates user credentials to authorise system interaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/secret'
+      responses:
+        '200':
+          description: User credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/credentials'
+
+  /users/sing-in:
+    post:
+      tags:
+        - Platform
+      summary: Provides access token
+      operationId: signIn
+      description: |
+        Returns JWT token to authorise user action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/credentials'
+      responses:
+        '200':
+          description: JWT for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/token'
+
+  /healthcheck:
+    get:
+      tags:
+        - Game
+      summary: Healthcheck
+      operationId: healthcheck
+      description: |
+        Conforms that the service is ready to process requests
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/info'
+
+  /games:
+    get:
+      tags:
+        - Game
+      summary: Start the game
+      operationId: startGame
+      description: |
+        Validates if the game is available for the user
+      security:
+        - bearerHttpAuthentication: [ ]
+      parameters:
+        - $ref: '#/components/parameters/gid'
+      responses:
+        '200':
+          description: User status and balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  game:
+                    $ref: '#/components/schemas/game'
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/spin'
+                  box_check:
+                    $ref: '#/components/schemas/box_check'
+                  matrix:
+                    $ref: '#/components/schemas/matrix'
+
+  /games/actions:
+    post:
+      tags:
+        - Game
+      summary: Trigger the Play action
+      operationId: Play
+      description: |
+        Play the game making actions
+      security:
+        - bearerHttpAuthentication: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/action'
+      responses:
+        '200':
+          description: Game action result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/spin'
+
+  /games/respins:
+    post:
+      tags:
+        - Game
+      summary: Trigger the Re-Spin action
+      operationId: gameGame
+      description: |
+        Play the game making actions
+      security:
+        - bearerHttpAuthentication: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/respin'
+      responses:
+        '200':
+          description: User status and balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/spin'
+
+  /games/clovers:
+    post:
+      tags:
+        - Game
+      summary: Trigger Clover bonus action
+      operationId: Clover
+      description: |
+        It will create composed state for the Wheel Spin. To return stage presentation use Re-Base action
+      security:
+        - bearerHttpAuthentication: [ ]
+      responses:
+        '200':
+          description: User status and balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/wheel_spin'
+
+  /games/free-spins:
+    post:
+      tags:
+        - Game
+      summary: Trigger Free Spin actions
+      operationId: FreeSpin
+      description: |
+        During Free Spin action there are no bonuses. To return initial stage presentation use Re-Base action.
+      security:
+        - bearerHttpAuthentication: [ ]
+      responses:
+        '200':
+          description: User status and balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/spin'
+
+  /games/rebases:
+    post:
+      tags:
+        - Game
+      summary: Trigger Re-Base action
+      description: |
+        Re-Base action returns the Spin that was the trigger for the composed state: Clover, Treasure or Free Spins.
+        Updated state with the next action also is returned.
+      security:
+        - bearerHttpAuthentication: [ ]
+      responses:
+        '200':
+          description: User status and balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/spin'
+
+  /games/treasures:
+    post:
+      tags:
+        - Game
+      summary: Trigger Treasure action
+      description: |
+        Treasure actions change the game stage to collect boxes treasure. To return initial stage presentation use Re-Base action.
+      security:
+        - bearerHttpAuthentication: [ ]
+      responses:
+        '200':
+          description: User status and balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/box_check'
+
+  /games/cheats:
+    post:
+      tags:
+        - Game
+      summary: Trigger Cheat action
+      description: |
+        Cheat action sets the Reals according to the provided request.
+      security:
+        - bearerHttpAuthentication: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  $ref: '#/components/schemas/action'
+                slots:
+                  $ref: '#/components/schemas/slots'
+      responses:
+        '200':
+          description: Game action result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    $ref: '#/components/schemas/state'
+                  spin:
+                    $ref: '#/components/schemas/spin'
+
+
+components:
+  parameters:
+    gid:
+      name: gid
+      in: query
+      required: true
+      schema:
+        $ref: '#/components/schemas/gid'
+
+    sid:
+      name: sid
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/sid'
+
+  schemas:
+    info:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Service status
+          example: available
+          enum: [available]
+        system_info:
+          type: object
+          properties:
+            environment:
+              type: string
+              example: development
+              enum: [development, staging, production]
+            version:
+              type: string
+              description: Build version
+              example: 1.0.1
+
+    secret:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Service code to initiate new user
+          example: 'codeIsSecret3231...'
+
+    credentials:
+      type: object
+      properties:
+        login:
+          type: string
+          description: User login for the platform
+          example: anonymous@mail.com
+          format: email
+          required: true
+        pass:
+          type: string
+          minLength: 5
+          description: User password
+          example: anonymousPass
+          required: true
+
+    token:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Auth token
+          example: Jsi...
+
+    user:
+      type: object
+      properties:
+        status:
+          type: string
+          description: user status
+          enum: [accepted, rejected]
+          example: accepted
+        coins:
+          type: integer
+          description: user credit in cents
+          example: 10000
+          minimum: 1
+
+    gid:
+      type: string
+      description: Platform game ID
+      example: 39eab26c-8788-4375-810c-9807aaf98191
+      format: uuid
+
+    sid:
+      type: string
+      description: State ID
+      example: 39eab26c-8788-4375-810c-9807aaf98192
+      format: uuid
+
+    action:
+      type: object
+      properties:
+        numbers:
+          $ref: '#/components/schemas/numbers'
+        bet:
+          $ref: '#/components/schemas/bet'
+        active_lines:
+          $ref: '#/components/schemas/activeLines'
+        denomination:
+          $ref: '#/components/schemas/denomination'
+
+    respin:
+      type: object
+      properties:
+        line:
+          type: integer
+          description: Line to respin (Slot index)
+          example: 1
+          minimum: 0
+          maximum: 3
+
+    game:
+      type: object
+      properties:
+        title:
+          type: string
+          description: The game to play title
+          example: Lucky Numbers
+        coins:
+          type: number
+          description: User coins available in the game (in cents)
+          example: 100000
+
+    state:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: State ID
+          example: 39eab26c-8788-4375-810c-9807aaf98192
+          format: uuid
+        gid:
+          type: string
+          description: Game ID
+          example: 40d3b26c-8788-4375-810c-9807aaf98193
+          format: uuid
+        uid:
+          type: string
+          description: User ID
+          example: 50dad26c-8788-4375-810c-9807aaf98193
+          format: uuid
+        credit:
+          type: integer
+          description: Game win prise for the state (in game credits)
+          example: 20
+          minimum: 0
+        next_action:
+          type: string
+          description: Next game action type
+          example: play
+          enum:  [play, treasure, clover, free-spin, re-base]
+        prev_action:
+          type: string
+          description: Previous game action type
+          example: play
+          enum: [play, treasure, clover, free-spin, re-base]
+        type:
+          type: string
+          description: State type
+          example: trivial
+          enum: [trivial, composed]
+        base_id:
+          type: string
+          description: Previous state ID
+          example: 70dad26c-8788-4375-810c-9807aaf98193
+          format: uuid
+        re_base_id:
+          type: string
+          description: Previous state ID for composed actions
+          example: 80dad26c-8788-4375-810c-9807aaf98193
+          format: uuid
+        free_spins:
+          type: integer
+          description: Number of the remained free spins
+          example: 3
+          minimum: 0
+        created_at:
+          type: string
+          description: Time of the state creation
+          example: '2025-05-02T09:46:02.000Z'
+          format: date-time
+        stage:
+          $ref: '#/components/schemas/stage'
+
+    numbers:
+      type: array
+      maxItems: 5
+      minItems: 5
+      items:
+        type: integer
+        description: User selected lucky numbers
+        minimum: 1
+        maximum: 24
+      example: [ 1, 2, 3, 4, 5 ]
+
+    bet:
+      type: integer
+      description: Bet for the action (on screen coins wins option)
+      example: 1
+      enum: [ 1,2,3,4 ]
+
+    activeLines:
+      type: array
+      maxItems: 4
+      minItems: 4
+      items:
+        type: boolean
+        description: Selected lines to spin (play)
+      example: [ true, true, false, false ]
+
+    denomination:
+      type: integer
+      description: Coefficient to convert user coins into game credits (in cents)
+      example: 1
+      minimum: 0
+
+    stage:
+      type: object
+      properties:
+        denomination:
+          $ref: '#/components/schemas/denomination'
+        numbers:
+          $ref: '#/components/schemas/numbers'
+        active_lines:
+          $ref: '#/components/schemas/activeLines'
+        treasures:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: boolean
+            description: Lines where treasure is triggered
+          example: [ true, true, false, false ]
+        clovers:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: boolean
+            description: Lines where clovers is triggered
+          example: [ true, true, false, false ]
+        bet:
+          $ref: '#/components/schemas/bet'
+        actions_stack:
+          $ref: '#/components/schemas/actions'
+
+    actions:
+      type: array
+      minItems: 1
+      items:
+        type: string
+        description: Spin actions stack
+      example: [ play, treasure, clover ]
+
+    spin:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: State ID
+          example: 39eab26c-8788-4375-810c-9807aaf98192
+          format: uuid
+        win:
+          type: integer
+          descriptions: Spin total win (user credit)
+          example: 200
+          minimum: 0
+        board:
+          $ref: '#/components/schemas/board'
+
+    slots:
+      type: array
+      maxItems: 4
+      minItems: 4
+      items:
+        type: array
+        maxItems: 5
+        minItems: 5
+        items:
+          type: integer
+          description: Reals spin results
+          minimum: 0
+          maximum: 25
+      example: [ [ 6,7,8,9,10 ], [ 11,12,13,14,15 ], [ 16,17,18,19,20 ],[ 21,22,23,24,25 ] ]
+
+    board:
+      type: object
+      properties:
+        slots:
+          $ref: '#/components/schemas/slots'
+        spots:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: array
+            maxItems: 5
+            minItems: 5
+            items:
+              type: boolean
+              description: Cells were spots are
+            example: [ [ true,false,false,true,false ], [ false,false,false,true,false ], [ true,false,false,false,false ],[ true,false,false,true,true ] ]
+        matches:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: array
+            maxItems: 5
+            minItems: 5
+            items:
+              type: boolean
+              description: Cells were matches are
+            example: [ [ true,false,false,true,false ], [ false,false,false,true,false ], [ true,false,false,false,false ],[ true,false,false,true,true ] ]
+        hits:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: array
+            maxItems: 5
+            minItems: 5
+            items:
+              type: boolean
+              description: Cells were hits are
+            example: [ [ true,false,false,true,false ], [ false,false,false,true,false ], [ true,false,false,false,false ],[ true,false,false,true,true ] ]
+        renewed:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: boolean
+            description: Lines that were updated from the last spin
+          example: [ true, true, false, false ]
+        wins:
+          $ref: '#/components/schemas/win'
+
+    win:
+      type: object
+      properties:
+        spot:
+          type: integer
+          description: Number of the spot reals
+          example: 1
+          minimum: 0
+          maximum: 5
+        matches:
+          type: array
+          maxItems: 2
+          minItems: 2
+          items:
+            type: integer
+            description: Numbers of the matches reals
+            minimum: 0
+            maximum: 5
+          example: [2,3]
+        hit:
+          type: integer
+          description: Number of the hit reals
+          example: 2
+          minimum: 0
+          maximum: 5
+        credits:
+          type: integer
+          description: Win in credits for the slot
+          example: 10
+          minimum: 0
+        clover:
+          type: boolean
+          description: True if clover bonus for the slot
+          example: false
+        treasure:
+          type: boolean
+          description: True if treasure bonus for the slot
+          example: false
+        re_spin:
+          type: boolean
+          description: True if it is possible to respin the slot
+          example: true
+        re_spin_bid:
+          type: integer
+          description: Credits required to respin the slot
+          example: 8
+          minimum: 8
+
+    bank:
+      type: object
+      properties:
+        gid:
+          type: string
+          description: Game ID
+          example: 40d3b26c-8788-4375-810c-9807aaf98193
+          format: uuid
+        matrix:
+          $ref: '#/components/schemas/matrix'
+
+    matrix:
+      type: object
+      properties:
+        spot_reals:
+          type: array
+          maxItems: 5
+          minItems: 5
+          items:
+            type: array
+            maxItems: 5
+            minItems: 5
+            items:
+              type: integer
+              description: Win values for the spots
+          example: [[1,2,3,4,5], [5,10,15,20,15], [50,100,150,200,250],[200,400,600,800,1000], [5000,10000,15000,20000,25000]]
+        match_reals:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: array
+            maxItems: 5
+            minItems: 5
+            items:
+              type: integer
+              description: Win values for the matches
+          example: [[2,4,6,8,10], [10,20,30,40,50], [100,200,300,400,500],[1000,2000,3000,4000,5000]]
+        hit_reals:
+          type: array
+          maxItems: 4
+          minItems: 4
+          items:
+            type: array
+            maxItems: 5
+            minItems: 5
+            items:
+              type: integer
+              description: Win values for the hits
+          example: [[1,2,3,4,5], [2,4,6,8,10], [10,20,30,40,50],[100,200,300,400,500]]
+        wheels:
+          type: array
+          maxItems: 13
+          minItems: 13
+          items:
+            $ref: '#/components/schemas/wheel'
+
+    wheel:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Wheel bonuses type
+          example: win
+          enum: [win, free-spin, multiplication]
+        value:
+          type: integer
+          description: Wheel bonuses value
+          example: 20
+          minimum: 15
+          maximum: 500
+
+    treasure:
+      type: object
+      properties:
+        boxes_credits:
+          type: array
+          maxItems: 5
+          minItems: 5
+          items:
+            type: integer
+            description: Treasure boxes wins
+          example: [5, 10, 15, 20, 25]
+        win_boxes:
+          type: integer
+          description: Number of the treasure win boxes
+          example: 3
+        total_boxes:
+          type: integer
+          description: Total number of the treasure boxes
+          example: 8
+
+    wheel_spin:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: State ID
+          example: 39eab26c-8788-4375-810c-9807aaf98192
+          format: uuid
+        win:
+          type: integer
+          descriptions: Wheel spin total win (user credit)
+          example: 200
+          minimum: 0
+        roulette:
+          $ref: '#/components/schemas/roulette'
+
+    roulette:
+      type: object
+      properties:
+        line:
+          type: integer
+          description: Line that triggered the wheel spin
+          example: 1
+        wheel:
+          $ref: '#/components/schemas/wheel'
+        credits:
+          type: integer
+          description: Roulette win in credits
+          example: 100
+        free_spins:
+          type: integer
+          description: Roulette win in free spins
+          example: 15
+
+    box_check:
+      type: object
+      properties:
+        sid:
+          type: string
+          description: State ID
+          example: 39eab26c-8788-4375-810c-9807aaf98192
+          format: uuid
+        win:
+          type: integer
+          descriptions: Box check win (user credit)
+          example: 200
+          minimum: 0
+        strides:
+          $ref: '#/components/schemas/strides'
+
+    strides:
+      type: object
+      properties:
+        line:
+          type: integer
+          description: Line that triggered the Box-check
+          example: 1
+        collected_credits:
+          type: integer
+          description: Total credits collected during the Box-check
+          example: 150
+        selected_boxes:
+          type: integer
+          description: Total boxes collected during Box-check
+          example: 2
+        total_boxes:
+          type: integer
+          description: Total boxes to display during Box-check
+          example: 3
+        win_boxes:
+          type: integer
+          description: Max win boxes (check limit) during Box-check
+          example: 8
+        credits_selected:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+            description: Collected credits during the Box-check
+          example: [ 5, 10 ]
+        credits_rested:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+            description: Rested credits for the lasted boxes
+          example: [ 5, 10, 15, 20 ]
+
+
+  securitySchemes:
+    bearerHttpAuthentication:
+      description: Bearer token using a JWT
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

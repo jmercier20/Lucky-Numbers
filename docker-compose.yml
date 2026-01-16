@@ -1,0 +1,47 @@
+services:
+  application:
+    container_name: ln-game
+    image: odvindh/game-service:1.0.5
+    env_file: .env
+    ports:
+      - $API_EXTERNAL_PORT:$API_PORT
+    networks:
+      - lucky-numbers
+    restart: unless-stopped
+
+  postgres-db:
+    container_name: ln-postgres-db
+    image: 'postgres'
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_PORT=${POSTGRES_PORT}
+    ports:
+      - ${POSTGRES_PORT}:${POSTGRES_PORT}
+    expose:
+      - ${POSTGRES_PORT}
+    volumes:
+      - postgres-store:/var/lib/pgsql/data
+      - ./migrations:/usr/src/migrations
+    networks:
+      - lucky-numbers
+
+  redis-cache:
+    container_name: ln-redis-cache
+    image: 'redis'
+    ports:
+      - $REDIS_PORT:$REDIS_PORT
+    networks:
+      - lucky-numbers
+    restart: unless-stopped
+
+volumes:
+  postgres-store:
+    driver: local
+
+networks:
+  lucky-numbers:
+    name: ln-dev-network
+    driver: bridge
