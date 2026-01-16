@@ -67,6 +67,10 @@ export const UI_ASSETS: { alias: string; src: string }[] = [
 	{ alias: 'spot', src: '/assets/img/spot.png' },
 	{ alias: `lucky`, src: `/assets/img/symbols/special/lucky_leaf.png` },
 	{ alias: `treasure`, src: `/assets/img/symbols/special/treasure.png` },
+
+	{ alias: `divider`, src: `/assets/img/divider.png` },
+	{ alias: `icon_info`, src: `/assets/img/icon_info.png` },
+	{ alias: `icon_info_close`, src: `/assets/img/icon_info_close.png` },
 ];
 
 // export const SYMBOLS: { alias: string; src: string }[] = SYMBOL_ASSETS;

@@ -8,7 +8,8 @@ export class GUIManager extends Container {
 	private eventEmitter = globalEventEmitter;
 
 	constructor() {
-		super();
+		super({ label: 'gui_manager' });
+		this.zIndex = 1000; // Ensure GUI is on top
 		this.components = new Map();
 		this.setupEvents();
 	}

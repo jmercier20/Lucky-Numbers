@@ -37,9 +37,12 @@ export class Game {
 		this.gameUI = new MainGameUI();
 		this.gameUI.guiManager.position.set(
 			config.width / 2,
-			config.height - this.gameUI.guiManager.height
+			config.height - this.gameUI.guiManager.height / 2
 		);
-		this.view.getMainContainer().addChild(this.gameUI.guiManager);
+		const cont = this.view.getMainContainer();
+		cont.addChild(this.gameUI.guiManager);
+		//
+		// this.view.getMainContainer().addChild(this.gameUI.guiManager);
 
 		this.engine.on(SLOT_MACHINE_EVENTS.STATE_CHANGED, ({ newState }) => {
 			if (newState === 'SPINNING') {

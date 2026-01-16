@@ -27,12 +27,12 @@ export class SelectNumbers extends Container {
 		}
 		this.selecetContainer.position.set(
 			-this.bg.width / 2 + 20,
-			-this.selecetContainer.height / 2
+			-this.selecetContainer.height / 2 + 5
 		);
 	}
 	private createSelectNumber(id: number): SelectNumber {
 		const selectNumber = new SelectNumber({ id });
-		const spacing = 30;
+		const spacing = 25;
 		selectNumber.x = (selectNumber.width + spacing) * id;
 		return selectNumber;
 	}

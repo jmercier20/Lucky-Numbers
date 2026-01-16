@@ -40,7 +40,7 @@ export class SelectNumber extends Container {
 		arrowsContainer.addChild(upArrow);
 
 		const downArrow = Sprite.from('arrow_down_default');
-		downArrow.position.set(0, 50);
+		downArrow.position.set(0, 30);
 		downArrow.eventMode = 'static';
 		downArrow.cursor = 'pointer';
 		downArrow.on('pointerdown', () => this.onArrowDown());
@@ -65,7 +65,7 @@ export class SelectNumber extends Container {
 		}
 
 		this.sprite.width = this.sprite.height = config.symbolSize;
-		this.sprite.position.set(30, 5);
+		this.sprite.position.set(35, 5);
 		this.addChild(this.sprite);
 	}
 

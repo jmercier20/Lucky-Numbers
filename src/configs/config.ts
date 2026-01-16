@@ -39,7 +39,7 @@ const config = {
 	gameRows: 4,
 	symbolSize: 40,
 	gapH: 24,
-	gapV: 8,
+	gapV: 20,
 	width: 0,
 	height: 0,
 	activeRows: [0, 0, 0, 0],
